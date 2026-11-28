@@ -1,8 +1,10 @@
 import os
 from pathlib import Path
+import secrets
 
 from dotenv import load_dotenv
 from flask import Flask
+from flask_wtf import FlaskForm, CSRFProtect
 from flask_bootstrap import Bootstrap5
 
 from extensions import db
@@ -27,6 +29,10 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     bootstrap = Bootstrap5(app)
+    key = secrets.token_urlsafe(16)
+    app.config["SECRET_KEY"] = key
+    #csrf = CSRFProtect(app)
+
     db.init_app(app)
 
     from routes import main

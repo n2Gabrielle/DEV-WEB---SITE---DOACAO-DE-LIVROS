@@ -7,7 +7,7 @@ from sqlalchemy import or_
 from extensions import db
 from models import Doador, Livro, SolicitacaoDoacao
 
-from forms import DoarLivros
+from forms import DoarLivros, SolicitarLivro
 
 
 main = Blueprint("main", __name__)
@@ -86,7 +86,7 @@ def detalhe_livro(livro_id):
     livro = db.get_or_404(Livro, livro_id)
     return render_template("detalhe_livro.html", livro=livro, fallback_cover=FALLBACK_COVER)
 
-#EM CONSTRUÇÃO
+
 @main.route("/doar", methods=["GET", "POST"])
 def doacao():
     form = DoarLivros()
@@ -176,6 +176,58 @@ def doar():
 '''
 
 @main.route("/livros/<int:livro_id>/solicitar", methods=["GET", "POST"])
+def solicitacao_livro(livro_id):
+    form = SolicitarLivro()
+    livro = db.get_or_404(Livro, livro_id)
+    msg = ""
+    if livro.status != "disponivel":
+        flash("Este livro não está mais disponível para solicitação", "warning")
+        return redirect(url_for("main.detalhe_livro", livro_id=livro.id))
+
+    if form.validate_on_submit():
+        nome = form.nome.data
+        email = form.email.data
+        telefone = form.telefone.data
+        solicitante = None
+
+        if nome and email and re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            solicitante = _form_doacao(nome, email, telefone)
+        elif nome or email or telefone:
+            flash("Informe nome e e-mail válidos para solicitar o livro.", "danger")
+            return render_template("solicitar.html", livro=livro, form=form), 400
+
+        mensagem = form.mensagem.data
+        if solicitante is None:
+            flash("Informe um nome e um e-mail válidos para solicitar o livro.", "danger")
+            return render_template("solicitar.html", livro=livro, form=form), 400
+
+        db.session.flush()
+        existente = SolicitacaoDoacao.query.filter_by(
+            livro_id=livro.id,
+            solicitante_id=solicitante.id,
+            status="pendente",
+        ).first()
+        if existente:
+            flash("Você já tem uma solicitação pendente para este livro.", "warning")
+            return redirect(url_for("main.detalhe_livro", livro_id=livro.id))
+
+        db.session.add(
+            SolicitacaoDoacao(
+                livro=livro,
+                solicitante=solicitante,
+                mensagem=mensagem or None
+            )
+        )
+        livro.status = "solicitado"
+        db.session.commit()
+        flash("Solicitação registrada. O doador poderá entrar em contato.", "success")
+        return redirect(url_for("main.detalhe_livro", livro_id=livro.id))
+    return render_template("solicitar.html", livro=livro, form=form)
+
+
+    
+
+#@main.route("/livros/<int:livro_id>/solicitar", methods=["GET", "POST"])
 def solicitar_livro(livro_id):
     livro = db.get_or_404(Livro, livro_id)
     if livro.status != "disponivel":

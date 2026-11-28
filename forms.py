@@ -20,3 +20,10 @@ class DoarLivros(FlaskForm):
     email = EmailField('email', validators=[])
     telefone = StringField('telefone', validators=[Length(max=14)])
     enviar = SubmitField('Cadastrar Doação')
+
+class SolicitarLivro(FlaskForm):
+    nome = StringField('Nome', validators=[Length(max=70)])
+    email = EmailField('Email', validators=[])
+    telefone = StringField('Telefone (opcional)', validators=[Length(max=14)])
+    mensagem = TextAreaField('Mensagem (opcional)')
+    enviar = SubmitField('Enviar solicitação')
