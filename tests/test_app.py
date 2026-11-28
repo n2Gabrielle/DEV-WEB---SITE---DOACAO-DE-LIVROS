@@ -13,6 +13,7 @@ class DonationAppTests(unittest.TestCase):
         self.database_uri = f"sqlite:///{Path(self.temp_dir.name) / 'test.db'}"
         self.config = {
             "TESTING": True,
+            "WTF_CSRF_ENABLED": False,
             "SECRET_KEY": "test-key",
             "SQLALCHEMY_DATABASE_URI": self.database_uri,
         }
@@ -30,13 +31,33 @@ class DonationAppTests(unittest.TestCase):
         }
         self.assertGreaterEqual(len(rules), 5)
 
+    def test_main_pages_render_successfully(self):
+        for path in ("/", "/livros", "/doar", "/sobre"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+
+    def test_donation_with_invalid_contact_email_returns_400(self):
+        response = self.client.post(
+            "/doar",
+            data={
+                "titulo": "Livro de teste",
+                "autor": "Autora de teste",
+                "categoria": "romance",
+                "nome": "Pessoa doadora",
+                "email": "email-invalido",
+                "telefone": "",
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_donation_persists_after_recreating_the_app(self):
         response = self.client.post(
             "/doar",
             data={
                 "titulo": "A cidade e as serras",
                 "autor": "Eça de Queirós",
-                "categoria": "Romance",
+                "categoria": "romance",
                 "nome": "Ana Leitura",
                 "email": "ana@example.com",
                 "telefone": "",

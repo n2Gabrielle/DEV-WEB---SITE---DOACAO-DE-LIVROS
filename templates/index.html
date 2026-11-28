@@ -7,7 +7,7 @@
     <div class="container">
         <h1>Venha fazer parte da maior rede de doação de livros</h1>
         <p class="lead mt-4 mb-0">Uma história compartilhada pode abrir muitas portas.</p>
-        <a class="btn btn-warning btn-lg mt-4" href="{{ url_for('main.doar') }}">Quero doar um livro</a>
+        <a class="btn btn-warning btn-lg mt-4" href="{{ url_for('main.doacao') }}">Quero doar um livro</a>
     </div>
 </section>
 
@@ -42,7 +42,7 @@
                 </article>
             </div>
         {% else %}
-            <div class="col-12"><p class="text-secondary">Ainda não há livros cadastrados. Seja a primeira pessoa a <a href="{{ url_for('main.doar') }}">fazer uma doação</a>.</p></div>
+            <div class="col-12"><p class="text-secondary">Ainda não há livros cadastrados. Seja a primeira pessoa a <a href="{{ url_for('main.doacao') }}">fazer uma doação</a>.</p></div>
         {% endfor %}
     </div>
 </section>

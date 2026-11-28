@@ -97,11 +97,11 @@ def doacao():
         telefone = form.telefone.data
         doador = None
 
-        if nome and email and telefone:
+        if nome and email and re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
             doador = _form_doacao(nome, email, telefone)
         elif nome or email or telefone:
-            flash("Caso deseje informar seus dados preencha todos os campos", "danger")
-            return render_template("doar.html", 400)
+            flash("Informe nome e e-mail válidos. O telefone é opcional.", "danger")
+            return render_template("doar.html", form=form), 400
 
         titulo = form.titulo.data
         if not titulo:

@@ -27,7 +27,7 @@
         {% else %}
             <div class="col-12">
                 <p class="text-secondary">{% if busca %}Nenhum livro encontrado para esta busca.{% else %}Ainda não há livros disponíveis.{% endif %}</p>
-                <a class="btn btn-primary" href="{{ url_for('main.doar') }}">Quero doar um livro</a>
+                <a class="btn btn-primary" href="{{ url_for('main.doacao') }}">Quero doar um livro</a>
             </div>
         {% endfor %}
     </div>
