@@ -16,8 +16,8 @@ class DoarLivros(FlaskForm):
     img_url = StringField('imagem', validators=[])
     descricao = TextAreaField('descricao')
 
-    nome = StringField('nome', validators=[Length(max=70)])
-    email = EmailField('email', validators=[])
+    nome = StringField('nome', validators=[DataRequired(), Length(max=70)])
+    email = EmailField('email', validators=[DataRequired()])
     telefone = StringField('telefone', validators=[Length(max=14)])
     enviar = SubmitField('Cadastrar Doação')
 

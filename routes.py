@@ -228,7 +228,7 @@ def solicitacao_livro(livro_id):
     
 
 #@main.route("/livros/<int:livro_id>/solicitar", methods=["GET", "POST"])
-def solicitar_livro(livro_id):
+'''def solicitar_livro(livro_id):
     livro = db.get_or_404(Livro, livro_id)
     if livro.status != "disponivel":
         flash("Este livro não está mais disponível para solicitação.", "warning")
@@ -263,7 +263,7 @@ def solicitar_livro(livro_id):
         flash("Solicitação registrada. O doador poderá entrar em contato.", "success")
         return redirect(url_for("main.detalhe_livro", livro_id=livro.id))
 
-    return render_template("solicitar.html", livro=livro)
+    return render_template("solicitar.html", livro=livro)'''
 
 
 @main.get("/sobre")

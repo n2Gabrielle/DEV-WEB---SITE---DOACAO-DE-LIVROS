@@ -16,7 +16,7 @@
             <p><strong>Status:</strong> {{ "Disponível" if livro.status == "disponivel" else "Solicitado" if livro.status == "solicitado" else "Doado" }}</p>
             <p><strong>Compartilhado por:</strong> {{ livro.doador.nome }}</p>
             {% if livro.status == "disponivel" %}
-                <a class="btn btn-primary" href="{{ url_for('main.solicitar_livro', livro_id=livro.id) }}">Solicitar este livro</a>
+                <a class="btn btn-primary" href="{{ url_for('main.solicitacao_livro', livro_id=livro.id) }}">Solicitar este livro</a>
             {% else %}
                 <span class="badge text-bg-secondary">Indisponível para novas solicitações</span>
             {% endif %}
