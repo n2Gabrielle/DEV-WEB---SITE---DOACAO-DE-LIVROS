@@ -31,6 +31,60 @@ class DonationAppTests(unittest.TestCase):
         }
         self.assertGreaterEqual(len(rules), 5)
 
+    def test_application_initialization_is_logged_without_secrets(self):
+        with self.assertLogs("app", level="INFO") as captured:
+            configured_app = create_app(self.config)
+
+        logs = "\n".join(captured.output)
+        self.assertIn("Application initialized", logs)
+        self.assertNotIn(self.config["SECRET_KEY"], logs)
+        self.assertEqual(
+            configured_app.config["SECRET_KEY"], self.config["SECRET_KEY"]
+        )
+
+    def test_wsgi_module_exposes_flask_application(self):
+        from wsgi import application
+
+        self.assertTrue(callable(application))
+
+    def test_donation_logging_omits_contact_information(self):
+        email = "private-contact@example.com"
+        with self.assertLogs("app", level="INFO") as captured:
+            response = self.client.post(
+                "/doar",
+                data={
+                    "titulo": "Livro de teste",
+                    "autor": "Autora de teste",
+                    "categoria": "romance",
+                    "nome": "Pessoa doadora",
+                    "email": email,
+                    "telefone": "11999999999",
+                },
+            )
+
+        self.assertEqual(response.status_code, 302)
+        logs = "\n".join(captured.output)
+        self.assertIn("Donation created", logs)
+        self.assertNotIn(email, logs)
+        self.assertNotIn("11999999999", logs)
+
+    def test_unhandled_exception_is_logged_without_exception_contents(self):
+        secret_value = "do-not-log-this-value"
+
+        def fail():
+            raise RuntimeError(secret_value)
+
+        self.app.add_url_rule("/test-error", "test_error", fail)
+        self.app.config["PROPAGATE_EXCEPTIONS"] = False
+        with self.assertLogs("app", level="ERROR") as captured:
+            response = self.client.get("/test-error")
+
+        logs = "\n".join(captured.output)
+        self.assertEqual(response.status_code, 500)
+        self.assertIn("RuntimeError", logs)
+        self.assertNotIn(secret_value, logs)
+        self.assertNotIn("Traceback", logs)
+
     def test_main_pages_render_successfully(self):
         for path in ("/", "/livros", "/doar", "/sobre"):
             with self.subTest(path=path):

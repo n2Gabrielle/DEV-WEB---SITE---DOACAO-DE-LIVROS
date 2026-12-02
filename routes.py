@@ -1,7 +1,16 @@
 import re
 from urllib.parse import urlparse
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from sqlalchemy import or_
 
 from extensions import db
@@ -137,6 +146,7 @@ def doacao():
         db.session.add(livro)
         db.session.commit()
 
+        current_app.logger.info("Donation created (book_id=%s)", livro.id)
         flash("Doação cadastrada. Obrigado por compartilhar!", "success")
         return redirect(url_for("main.detalhe_livro", livro_id=livro.id))
     return render_template("doar.html", form=form)
@@ -211,15 +221,19 @@ def solicitacao_livro(livro_id):
             flash("Você já tem uma solicitação pendente para este livro.", "warning")
             return redirect(url_for("main.detalhe_livro", livro_id=livro.id))
 
-        db.session.add(
-            SolicitacaoDoacao(
-                livro=livro,
-                solicitante=solicitante,
-                mensagem=mensagem or None
-            )
+        solicitacao = SolicitacaoDoacao(
+            livro=livro,
+            solicitante=solicitante,
+            mensagem=mensagem or None,
         )
+        db.session.add(solicitacao)
         livro.status = "solicitado"
         db.session.commit()
+        current_app.logger.info(
+            "Book request created (request_id=%s, book_id=%s)",
+            solicitacao.id,
+            livro.id,
+        )
         flash("Solicitação registrada. O doador poderá entrar em contato.", "success")
         return redirect(url_for("main.detalhe_livro", livro_id=livro.id))
     return render_template("solicitar.html", livro=livro, form=form)
